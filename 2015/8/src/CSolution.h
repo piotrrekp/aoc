@@ -2,6 +2,7 @@
 #define _CSOLUTION_H_
 
 #include <string>
+#include <string_view>
 #include <vector>
 class CSolution {
 public:
@@ -9,11 +10,10 @@ public:
 	void solution();
 	int getResultPart1();
 	int getResultPart2();
-	
+
 private:
-	int analyze(const std::string &_line);
-	int partTwo(const std::string &_line);
-	std::string removeOutherQuote(const std::string &_line);
+	int analyze(std::string_view line);
+	int partTwo(std::string_view line);
 
 	std::vector<std::string> data{};
 	int result1{};

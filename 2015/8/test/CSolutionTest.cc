@@ -88,3 +88,38 @@ TEST_P(CSolutionMultiTester, check) {
 	solution();
 	ASSERT_EQ(getResultPart2(), GetParam().getExpected());
 }
+
+TEST(CSolutionTest, officialExample) {
+	CSolution solution;
+	solution.setData({R"("")", R"("abc")", R"("aaa\"aaa")", R"("\x27")"});
+	solution.solution();
+	EXPECT_EQ(solution.getResultPart1(), 12);
+	EXPECT_EQ(solution.getResultPart2(), 19);
+}
+
+TEST(CSolutionTest, escapedBackslashBeforeHexLikeText) {
+	CSolution solution;
+	solution.setData({R"("\\x27")"});
+	solution.solution();
+	EXPECT_EQ(solution.getResultPart1(), 3);
+	EXPECT_EQ(solution.getResultPart2(), 6);
+}
+
+TEST(CSolutionTest, repeatedCallsRecalculateResults) {
+	CSolution solution;
+	solution.setData({R"("\x27")"});
+	solution.solution();
+	solution.solution();
+	EXPECT_EQ(solution.getResultPart1(), 5);
+	EXPECT_EQ(solution.getResultPart2(), 5);
+
+	solution.setData({R"("abc")"});
+	solution.solution();
+	EXPECT_EQ(solution.getResultPart1(), 2);
+	EXPECT_EQ(solution.getResultPart2(), 4);
+
+	solution.setData({});
+	solution.solution();
+	EXPECT_EQ(solution.getResultPart1(), 0);
+	EXPECT_EQ(solution.getResultPart2(), 0);
+}

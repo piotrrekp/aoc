@@ -1,10 +1,9 @@
 #include "CSolution.h"
 
-#include <iostream>
-#include <regex>
+#include <algorithm>
 
 void CSolution::setData(const std::vector<std::string> &_input) {
-	data = std::move(_input);
+	data = _input;
 }
 
 int CSolution::getResultPart1() {
@@ -16,11 +15,8 @@ int CSolution::getResultPart2() {
 }
 
 void CSolution::solution() {
-	if (data.empty()) {
-		result1 = 0;
-		result2 = 0;
-		return;
-	}
+	result1 = 0;
+	result2 = 0;
 	for (const auto &line : data) {
 		result1 += analyze(line);
 		result2 += partTwo(line);
@@ -28,25 +24,20 @@ void CSolution::solution() {
 
 }
 
-int CSolution::analyze(const std::string &_line) {
-	std::regex pattern{R"((\\")|(\\x[a-fA-F0-9]{2})|(\\\\))"};
-	auto text = removeOutherQuote(_line);
-	text = std::regex_replace(text, pattern, "#");
-	
-	return _line.size() - text.size();
+int CSolution::analyze(std::string_view line) {
+	int difference = 2;
+	for (std::size_t i = 1; i + 1 < line.size(); ++i) {
+		if (line[i] == '\\') {
+			const int extraCharacters = line[i + 1] == 'x' ? 3 : 1;
+			difference += extraCharacters;
+			i += extraCharacters;
+		}
+	}
+	return difference;
 }
 
-int CSolution::partTwo(const std::string &_line) {
-	std::cout << "|" <<  _line << "|" << " : " << _line.size() << std::endl;
-	std::regex pattern{R"((")|(\\))"};
-	auto text = std::move(_line);
-	text = std::regex_replace(text, pattern, "XX");
-	std::cout << "|" << text << "|" << " : " << text.size() << std::endl;
-
-	return text.size() - _line.size() + 2 /*outher quote*/;
-}
-
-std::string CSolution::removeOutherQuote(const std::string &_line) {
-	auto text = std::regex_replace(_line, std::regex("(^\")"), "");
-	return  std::regex_replace(text, std::regex("(\"$)"), "");
+int CSolution::partTwo(std::string_view line) {
+	return 2 + std::count_if(line.begin(), line.end(), [](char character) {
+		return character == '"' || character == '\\';
+	});
 }
